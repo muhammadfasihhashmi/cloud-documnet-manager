@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Cloud, FileText, LayoutDashboard, MoreHorizontal } from "lucide-react";
+import { toast } from "sonner";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -13,6 +14,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
+import {
+  formatFileSize,
+  formatStoragePercent,
+  storagePercent,
+  totalStorageBytes,
+} from "@/helpers/document";
+import { useDocuments } from "@/hooks/use-documents";
+import { useSignOut } from "@/hooks/use-sign-out";
 import {
   Sidebar,
   SidebarContent,
@@ -35,8 +44,14 @@ const navigation = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data, error, isPending } = useDocuments();
+  const { mutate: logOut, isPending: isLoggingOut } = useSignOut();
   const activePage: AppPage =
     pathname === "/documents" ? "My Documents" : "Overview";
+  const usedBytes = totalStorageBytes(data ?? []);
+  const percent = storagePercent(usedBytes);
+  const storageIsReady = !isPending && !error;
 
   return (
     <Sidebar
@@ -88,14 +103,20 @@ export function AppSidebar() {
         <div className="rounded-lg border border-[#28343f] bg-white/[0.03] p-3 group-data-[collapsible=icon]:hidden">
           <div className="flex items-center justify-between text-xs font-medium">
             <span>Storage</span>
-            <span className="text-sidebar-foreground/60">32%</span>
+            <span className="text-sidebar-foreground/60">
+              {storageIsReady ? formatStoragePercent(percent) : "—"}
+            </span>
           </div>
           <Progress
-            value={32}
+            value={storageIsReady ? Math.min(percent, 100) : 0}
             className="mt-2 h-1.5 bg-white/10 [&_[data-slot=progress-indicator]]:bg-sky-300"
           />
           <p className="mt-2 text-[11px] text-sidebar-foreground/60">
-            3.2 GB of 10 GB · Demo
+            {isPending
+              ? "Loading storage…"
+              : error
+                ? "Storage unavailable"
+                : `${formatFileSize(usedBytes)} of 10 GB · Demo`}
           </p>
         </div>
         <DropdownMenu>
@@ -128,7 +149,27 @@ export function AppSidebar() {
               Help &amp; support
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>Demo workspace</DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={isLoggingOut}
+              onClick={() => {
+                if (isLoggingOut) {
+                  return;
+                }
+
+                logOut(undefined, {
+                  onSuccess: () => {
+                    toast.success("Logged out.", { id: "logout-status" });
+                    router.push("/login");
+                    router.refresh();
+                  },
+                  onError: (logoutError) => {
+                    toast.error(logoutError.message, { id: "logout-status" });
+                  },
+                });
+              }}
+            >
+              {isLoggingOut ? "Logging out..." : "Log out"}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarFooter>

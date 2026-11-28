@@ -14,12 +14,20 @@ type DocumentsTableProps = {
   documents: DocumentItem[];
   title: string;
   description: string;
+  emptyMessage?: string;
+  summary?: string;
+  searchValue: string;
+  onSearchChange: (value: string) => void;
 };
 
 export function DocumentsTable({
   documents,
   title,
   description,
+  emptyMessage = "No documents match your search.",
+  summary = `Showing ${documents.length} documents`,
+  searchValue,
+  onSearchChange,
 }: DocumentsTableProps) {
   return (
     <section className="overflow-hidden rounded-lg border border-slate-200/80 bg-white shadow-sm shadow-slate-950/[0.02]">
@@ -28,7 +36,7 @@ export function DocumentsTable({
           <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
           <p className="mt-1 text-sm text-slate-500">{description}</p>
         </div>
-        <DocumentSearch />
+        <DocumentSearch value={searchValue} onValueChange={onSearchChange} />
       </div>
       <div className="overflow-x-auto">
         <Table className="min-w-[680px] text-sm">
@@ -53,10 +61,7 @@ export function DocumentsTable({
           </TableHeader>
           <TableBody>
             {documents.map((document) => (
-              <DocumentRow
-                key={document.id}
-                document={document}
-              />
+              <DocumentRow key={document.blobName} document={document} />
             ))}
             {documents.length === 0 && (
               <TableRow>
@@ -64,7 +69,7 @@ export function DocumentsTable({
                   colSpan={5}
                   className="px-5 py-12 text-center text-slate-500"
                 >
-                  No documents match your search.
+                  {emptyMessage}
                 </TableCell>
               </TableRow>
             )}
@@ -72,7 +77,7 @@ export function DocumentsTable({
         </Table>
       </div>
       <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:px-5">
-        Showing {documents.length} demo documents
+        {summary}
       </div>
     </section>
   );

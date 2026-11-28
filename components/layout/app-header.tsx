@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Circle, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 
 import {
   Breadcrumb,
@@ -10,8 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { DocumentUploadButton } from "@/components/documents/document-upload-button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -39,22 +38,11 @@ export function AppHeader() {
         </Breadcrumb>
       </div>
       <div className="flex items-center gap-3">
-        <Badge
-          variant="outline"
-          className="hidden gap-1.5 border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-normal text-slate-600 sm:flex"
-        >
-          <Circle className="size-1.5 fill-emerald-500 text-emerald-500" />
-          Demo mode
-        </Badge>
-        <Button
-          disabled
-          title="Upload functionality will be added later"
-          className="h-9 gap-2 bg-blue-600 px-3 text-sm font-medium text-white shadow-sm hover:bg-blue-700 sm:px-4"
-        >
+        <DocumentUploadButton className="h-9 gap-2 bg-blue-600 px-3 text-sm font-medium text-white shadow-sm hover:bg-blue-700 sm:px-4">
           <Upload size={16} />
           <span className="hidden sm:inline">Upload document</span>
           <span className="sm:hidden">Upload</span>
-        </Button>
+        </DocumentUploadButton>
       </div>
     </header>
   );
