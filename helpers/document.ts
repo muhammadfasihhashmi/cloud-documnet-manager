@@ -1,6 +1,12 @@
 import type { DocumentItem, StoredDocument } from "@/types/document";
 
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+
+type UploadCandidate = {
+  name: string;
+  size: number;
+  type: string;
+};
 
 const BLOB_NAME_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]{1,10}$/i;
@@ -12,7 +18,9 @@ export function isValidBlobName(blobName: string) {
 const ALLOWED_FILE_TYPES: Record<string, readonly string[]> = {
   pdf: ["application/pdf"],
   doc: ["application/msword"],
-  docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  docx: [
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ],
   png: ["image/png"],
   jpg: ["image/jpeg"],
   jpeg: ["image/jpeg"],
@@ -45,7 +53,7 @@ export function toTableDocument(document: StoredDocument): DocumentItem {
     type: documentLabel(document),
     size: formatFileSize(document.size),
     modified: formatModified(document.lastModified),
-    status: "Not processed",
+    status: "Uploaded",
     blobName: document.blobName,
   };
 }
@@ -71,7 +79,29 @@ type FileValidationResult =
   | { success: false; message: string; status: number }
   | { success: true; extension: string; contentType: string };
 
-export function validateFile(file: File): FileValidationResult {
+export function isAllowedStoredContentType(
+  extension: string,
+  contentType: string | undefined,
+) {
+  const allowed = ALLOWED_FILE_TYPES[extension];
+
+  if (!allowed || !contentType) {
+    return false;
+  }
+
+  const normalized = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  return allowed.includes(normalized);
+}
+
+export function validateFile(file: UploadCandidate): FileValidationResult {
+  if (!Number.isInteger(file.size) || file.size < 0) {
+    return {
+      success: false,
+      message: "A valid file is required.",
+      status: 400,
+    };
+  }
+
   if (file.size === 0) {
     return {
       success: false,
@@ -100,7 +130,7 @@ export function validateFile(file: File): FileValidationResult {
     };
   }
 
-  const reportedType = file.type.toLowerCase();
+  const reportedType = file.type.split(";")[0]?.trim().toLowerCase() ?? "";
   const typeIsGeneric =
     reportedType.length === 0 || reportedType === "application/octet-stream";
 
@@ -220,7 +250,7 @@ function formatModified(value: string | null) {
   }).format(new Date(value));
 }
 
-function fileExtension(filename: string) {
+export function fileExtension(filename: string) {
   const match = /\.([a-zA-Z0-9]{1,10})$/.exec(filename);
   return match?.[1].toLowerCase() ?? "";
 }

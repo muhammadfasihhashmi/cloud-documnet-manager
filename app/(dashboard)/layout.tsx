@@ -1,7 +1,9 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { SidebarAccount } from "@/components/layout/sidebar-account";
+import { SidebarAccountMenu } from "@/components/layout/sidebar-account-menu";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default function DashboardLayout({
@@ -17,7 +19,13 @@ export default function DashboardLayout({
         } as CSSProperties
       }
     >
-      <AppSidebar />
+      <AppSidebar
+        account={
+          <Suspense fallback={<SidebarAccountMenu pending />}>
+            <SidebarAccount />
+          </Suspense>
+        }
+      />
       <SidebarInset className="min-w-0 bg-slate-50/70">
         <div className="min-h-svh">
           <AppHeader />

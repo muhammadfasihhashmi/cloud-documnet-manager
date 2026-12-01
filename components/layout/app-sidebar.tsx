@@ -1,18 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { Cloud, FileText, LayoutDashboard, MoreHorizontal } from "lucide-react";
-import { toast } from "sonner";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { Cloud, FileText, LayoutDashboard } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import {
   formatFileSize,
@@ -21,7 +13,6 @@ import {
   totalStorageBytes,
 } from "@/helpers/document";
 import { useDocuments } from "@/hooks/use-documents";
-import { useSignOut } from "@/hooks/use-sign-out";
 import {
   Sidebar,
   SidebarContent,
@@ -42,11 +33,9 @@ const navigation = [
   { label: "My Documents" as const, href: "/documents", icon: FileText },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({ account }: { account: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { data, error, isPending } = useDocuments();
-  const { mutate: logOut, isPending: isLoggingOut } = useSignOut();
   const activePage: AppPage =
     pathname === "/documents" ? "My Documents" : "Overview";
   const usedBytes = totalStorageBytes(data ?? []);
@@ -119,59 +108,7 @@ export function AppSidebar() {
                 : `${formatFileSize(usedBytes)} of 10 GB · Demo`}
           </p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label="Open user menu"
-            className="flex w-full items-center gap-2 rounded-md p-1 text-left outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-          >
-            <Avatar>
-              <AvatarFallback className="bg-sky-300 text-xs font-semibold text-slate-950">
-                DU
-              </AvatarFallback>
-            </Avatar>
-            <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-              <span className="block truncate text-sm font-medium">
-                Demo User
-              </span>
-              <span className="block truncate text-xs text-sidebar-foreground/60">
-                Personal workspace
-              </span>
-            </span>
-            <MoreHorizontal className="size-4 text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem
-              disabled
-            >
-              Settings
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled>
-              Help &amp; support
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={isLoggingOut}
-              onClick={() => {
-                if (isLoggingOut) {
-                  return;
-                }
-
-                logOut(undefined, {
-                  onSuccess: () => {
-                    toast.success("Logged out.", { id: "logout-status" });
-                    router.push("/login");
-                    router.refresh();
-                  },
-                  onError: (logoutError) => {
-                    toast.error(logoutError.message, { id: "logout-status" });
-                  },
-                });
-              }}
-            >
-              {isLoggingOut ? "Logging out..." : "Log out"}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {account}
       </SidebarFooter>
     </Sidebar>
   );

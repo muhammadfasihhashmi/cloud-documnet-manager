@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { validateFile } from "@/helpers/document";
 import { useUploadDocument } from "@/hooks/use-upload-document";
 
 type DocumentUploadButtonProps = {
@@ -31,6 +33,13 @@ export function DocumentUploadButton({
           event.target.value = "";
 
           if (!file || isPending) {
+            return;
+          }
+
+          const validation = validateFile(file);
+
+          if (!validation.success) {
+            toast.error(validation.message);
             return;
           }
 

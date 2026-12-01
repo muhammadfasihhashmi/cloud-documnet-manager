@@ -1,4 +1,4 @@
-export type DocumentStatus = "Not processed";
+export type DocumentStatus = "Uploaded";
 
 export type DocumentItem = {
   id: string;
